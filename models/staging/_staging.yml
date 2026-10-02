@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_patients
+    columns:
+      - name: patient_id
+        tests: [not_null, unique]
+
+  - name: stg_providers
+    columns:
+      - name: provider_id
+        tests: [not_null, unique]
+
+  - name: stg_insurance_plan
+    columns:
+      - name: plan_id
+        tests: [not_null, unique]
+
+  - name: stg_procedures
+    columns:
+      - name: procedure_id
+        tests: [not_null, unique]
+
+  - name: stg_diagnosis
+    columns:
+      - name: diagnosis_id
+        tests: [not_null, unique]
+
+  - name: stg_claim_status
+    columns:
+      - name: claim_status_code
+        tests: [not_null, unique]
+
+  - name: stg_claims
+    columns:
+      - name: claim_id
+        tests: [not_null, unique]
+
+  - name: stg_claim_lines
+    tests:
+      - unique_combination_of_columns:
+          combination_of_columns: [claim_id, claim_line_number]
+    columns:
+      - name: claim_id
+        tests: [not_null]
+      - name: claim_line_number
+        tests: [not_null]
+
+  - name: stg_claim_payments
+    columns:
+      - name: payment_transaction_id
+        tests: [not_null, unique]

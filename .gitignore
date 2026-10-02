@@ -1,0 +1,22 @@
+# dbt generated directories
+/target/
+/dbt_packages/
+/logs/
+
+# Local dbt artifacts
+*.log
+
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local credentials - never commit these
+profiles.yml
+.env
+.env.*

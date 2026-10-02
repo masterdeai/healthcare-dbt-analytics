@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: healthcare
+    database: "{{ target.database }}"
+    schema: RAW
+    tables:
+      - name: PATIENTS_RAW
+      - name: PROVIDERS_RAW
+      - name: INSURANCE_PLAN_RAW
+      - name: PROCEDURES_RAW
+      - name: DIAGNOSIS_RAW
+      - name: CLAIM_STATUS_RAW
+      - name: CLAIMS_RAW
+      - name: CLAIM_LINES_RAW
+      - name: CLAIM_PAYMENTS_RAW
