@@ -48,7 +48,10 @@ models:
   - name: fact_claim_line
     tests:
       - unique_combination_of_columns:
-          combination_of_columns: [claim_id, claim_line_number]
+    arguments:
+      combination_of_columns:
+        - claim_id
+        - claim_line_number
     columns:
       - name: claim_line_fact_key
         tests: [not_null, unique]
