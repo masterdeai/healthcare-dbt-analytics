@@ -41,7 +41,7 @@ left join {{ ref('dim_claim_status') }} cs
 where c.service_date >= (
     select dateadd(
         day,
-        -3,
+        -7,
         coalesce(
             to_date(to_varchar(max(service_date_key)), 'YYYYMMDD'),
             to_date('1900-01-01')
