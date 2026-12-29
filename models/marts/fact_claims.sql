@@ -24,16 +24,13 @@ select
 from {{ ref('stg_claims') }} c
 left join {{ ref('dim_patient') }} p
     on c.patient_id = p.patient_id
-   and c.service_date >= to_date(p.effective_from)
-   and c.service_date < to_date(p.effective_to)
+   and p.is_current = true
 left join {{ ref('dim_provider') }} pr
     on c.provider_id = pr.provider_id
-   and c.service_date >= to_date(pr.effective_from)
-   and c.service_date < to_date(pr.effective_to)
+   and pr.is_current = true
 left join {{ ref('dim_insurance_plan') }} ip
     on c.plan_id = ip.plan_id
-   and c.service_date >= to_date(ip.effective_from)
-   and c.service_date < to_date(ip.effective_to)
+  and ip.is_current = true
 left join {{ ref('dim_claim_status') }} cs
     on c.claim_status_code = cs.claim_status_code
 
