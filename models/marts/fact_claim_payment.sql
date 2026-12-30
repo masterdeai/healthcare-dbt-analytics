@@ -29,16 +29,6 @@ left join {{ ref('dim_insurance_plan') }} ip
     on p.plan_id = ip.plan_id
    and ip.is_current = true
 
-{% if is_incremental() %}
-where p.payment_date >= (
-    select dateadd(
-        day,
-        -3,
-        coalesce(
-            to_date(to_varchar(max(payment_date_key)), 'YYYYMMDD'),
-            to_date('1900-01-01')
-        )
-    )
-    from {{ this }}
-)
-{% endif %}
+
+-- Full-source MERGE is intentional for this small teaching dataset: it
+-- reprocesses late-arriving changes and repaired dimension keys on every run.
