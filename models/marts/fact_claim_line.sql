@@ -1,3 +1,4 @@
+
 {{ config(
     materialized='incremental',
     unique_key=['claim_id', 'claim_line_number'],
@@ -20,31 +21,23 @@ select
     l.approved_amount,
     l.insurance_responsibility,
     l.patient_responsibility
+
 from {{ ref('stg_claim_lines') }} l
+
 left join {{ ref('dim_patient') }} p
     on l.patient_id = p.patient_id
    and p.is_current = true
+
 left join {{ ref('dim_provider') }} pr
     on l.provider_id = pr.provider_id
    and pr.is_current = true
+
 left join {{ ref('dim_insurance_plan') }} ip
     on l.plan_id = ip.plan_id
-  and ip.is_current = true
+   and ip.is_current = true
+
 left join {{ ref('dim_procedure') }} proc
     on l.procedure_id = proc.procedure_id
+
 left join {{ ref('dim_diagnosis') }} d
     on l.diagnosis_id = d.diagnosis_id
-
-{% if is_incremental() %}
-where l.service_date >= (
-    select dateadd(
-        day,
-        -3,
-        coalesce(
-            to_date(to_varchar(max(service_date_key)), 'YYYYMMDD'),
-            to_date('1900-01-01')
-        )
-    )
-    from {{ this }}
-)
-{% endif %}
