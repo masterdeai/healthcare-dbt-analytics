@@ -29,6 +29,4 @@ left join {{ ref('dim_insurance_plan') }} ip
     on p.plan_id = ip.plan_id
    and ip.is_current = true
 
-
--- Full-source MERGE is intentional for this small teaching dataset: it
--- reprocesses late-arriving changes and repaired dimension keys on every run.
+-- Full-source MERGE: re-evaluate every source row and its dimension keys on each run.

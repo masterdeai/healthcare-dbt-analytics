@@ -1,156 +1,169 @@
 version: 2
-
 models:
-  - name: dim_patient
-    columns:
-      - name: patient_key
-        tests: [not_null, unique]
-      - name: patient_id
-        tests: [not_null]
-
-  - name: dim_provider
-    columns:
-      - name: provider_key
-        tests: [not_null, unique]
-
-  - name: dim_insurance_plan
-    columns:
-      - name: plan_key
-        tests: [not_null, unique]
-
-  - name: dim_procedure
-    columns:
-      - name: procedure_key
-        tests: [not_null, unique]
-
-  - name: dim_diagnosis
-    columns:
-      - name: diagnosis_key
-        tests: [not_null, unique]
-
-  - name: dim_claim_status
-    columns:
-      - name: claim_status_key
-        tests: [not_null, unique]
-
-  - name: dim_date
-    columns:
-      - name: date_key
-        tests: [not_null, unique]
-
-  - name: fact_claims
-    columns:
-      - name: claim_fact_key
-        tests: [not_null, unique]
-      - name: claim_id
-        tests: [not_null, unique]
-      - name: patient_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_patient')
-                field: patient_key
-      - name: provider_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_provider')
-                field: provider_key
-      - name: plan_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_insurance_plan')
-                field: plan_key
-      - name: claim_status_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_claim_status')
-                field: claim_status_key
-
-  - name: fact_claim_line
+- name: dim_patient
+  columns:
+  - name: patient_key
     tests:
-      - unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - claim_id
-              - claim_line_number
-    columns:
-      - name: claim_line_fact_key
-        tests: [not_null, unique]
-      - name: patient_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_patient')
-                field: patient_key
-      - name: provider_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_provider')
-                field: provider_key
-      - name: plan_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_insurance_plan')
-                field: plan_key
-      - name: procedure_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_procedure')
-                field: procedure_key
-      - name: diagnosis_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_diagnosis')
-                field: diagnosis_key
-
-  - name: fact_claim_payment
-    columns:
-      - name: payment_fact_key
-        tests: [not_null, unique]
-      - name: payment_transaction_id
-        tests: [not_null, unique]
-      - name: patient_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_patient')
-                field: patient_key
-      - name: provider_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_provider')
-                field: provider_key
-      - name: plan_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_insurance_plan')
-                field: plan_key
-
-  - name: mart_claim_financial_analysis
-    columns:
-      - name: claim_id
-        tests: [not_null, unique]
-
-# Fact-line grain validation
-# The composite uniqueness test is defined in macros/test_unique_combination_of_columns.sql.
+    - not_null
+    - unique
+  - name: patient_id
+    tests:
+    - not_null
+- name: dim_provider
+  columns:
+  - name: provider_key
+    tests:
+    - not_null
+    - unique
+- name: dim_insurance_plan
+  columns:
+  - name: plan_key
+    tests:
+    - not_null
+    - unique
+- name: dim_procedure
+  columns:
+  - name: procedure_key
+    tests:
+    - not_null
+    - unique
+- name: dim_diagnosis
+  columns:
+  - name: diagnosis_key
+    tests:
+    - not_null
+    - unique
+- name: dim_claim_status
+  columns:
+  - name: claim_status_key
+    tests:
+    - not_null
+    - unique
+- name: dim_date
+  columns:
+  - name: date_key
+    tests:
+    - not_null
+    - unique
+- name: fact_claims
+  columns:
+  - name: claim_fact_key
+    tests:
+    - not_null
+    - unique
+  - name: claim_id
+    tests:
+    - not_null
+    - unique
+  - name: patient_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: provider_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_provider')
+          field: provider_key
+  - name: plan_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_insurance_plan')
+          field: plan_key
+  - name: claim_status_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_claim_status')
+          field: claim_status_key
+- name: fact_claim_line
+  tests:
+  - unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+        - claim_id
+        - claim_line_number
+  columns:
+  - name: claim_line_fact_key
+    tests:
+    - not_null
+    - unique
+  - name: patient_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: provider_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_provider')
+          field: provider_key
+  - name: plan_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_insurance_plan')
+          field: plan_key
+  - name: procedure_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_procedure')
+          field: procedure_key
+  - name: diagnosis_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_diagnosis')
+          field: diagnosis_key
+- name: fact_claim_payment
+  columns:
+  - name: payment_fact_key
+    tests:
+    - not_null
+    - unique
+  - name: payment_transaction_id
+    tests:
+    - not_null
+    - unique
+  - name: patient_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: provider_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_provider')
+          field: provider_key
+  - name: plan_key
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_insurance_plan')
+          field: plan_key
+- name: mart_claim_financial_analysis
+  columns:
+  - name: claim_id
+    tests:
+    - not_null
+    - unique

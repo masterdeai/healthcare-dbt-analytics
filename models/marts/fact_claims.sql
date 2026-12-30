@@ -34,6 +34,4 @@ left join {{ ref('dim_insurance_plan') }} ip
 left join {{ ref('dim_claim_status') }} cs
     on c.claim_status_code = cs.claim_status_code
 
-
--- Full-source MERGE is intentional for this small teaching dataset: it
--- reprocesses late-arriving changes and repaired dimension keys on every run.
+-- Full-source MERGE: re-evaluate every source row and its dimension keys on each run.

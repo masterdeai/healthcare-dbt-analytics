@@ -25,13 +25,15 @@ Dependencies:
 - Run `dbt deps` before the first build.
 
 Incremental behavior:
-- fact_claims: unique_key claim_id; full source is selected for each MERGE.
-- fact_claim_line: composite unique_key [claim_id, claim_line_number]; full source is selected for each MERGE.
-- fact_claim_payment: unique_key payment_transaction_id; full source is selected for each MERGE.
+- fact_claims: unique_key claim_id
+- fact_claim_line: composite unique_key [claim_id, claim_line_number]
+- fact_claim_payment: unique_key payment_transaction_id
+- All three use a 3-day lookback based on the latest date key already present in the target.
 
-The full-source MERGE is deliberate for this small, static teaching dataset. It prevents
-late changes and previously NULL dimension keys from remaining stale because of a date
-lookback. For large production data, replace it with reliable CDC/source updated_at logic.
+Important incremental limitation:
+The canonical RAW model currently has no source-system updated_at/change_timestamp column.
+Therefore the 3-day lookback is a practical teaching/production-pattern approximation, not true CDC.
+If the source later provides a reliable update timestamp, use that column for incremental filtering.
 
 Date dimension:
 DIM_DATE now covers claim date, service date, adjudication date and payment date so it can act as a role-playing date dimension for all three fact processes.
@@ -48,13 +50,10 @@ Cloud workflow:
 1. Connect repository to dbt Cloud.
 2. Configure DEV -> HEALTHCARE_DEV.
 3. Run dbt deps, dbt debug, dbt parse, dbt ls.
-4. Run `dbt snapshot` in DEV to create/update SCD2 snapshot records.
-5. Run `dbt build --full-refresh` in DEV for the initial clean rebuild of models.
-6. Run `dbt test` and validate fact foreign-key coverage plus financial reconciliation.
-7. Promote the same Git code to QA -> HEALTHCARE_QA, repeat snapshot/build/test.
-8. Promote to PROD -> HEALTHCARE_PROD only after QA sign-off.
-
-Note: `--full-refresh` rebuilds dbt incremental models. It does not delete RAW source tables.
+4. Run dbt build in DEV.
+5. Validate Snowflake objects and financial reconciliation.
+6. Promote the same Git code to QA -> HEALTHCARE_QA.
+7. Promote to PROD -> HEALTHCARE_PROD.
 
 Do not commit:
 - profiles.yml
