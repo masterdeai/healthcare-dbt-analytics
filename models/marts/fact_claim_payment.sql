@@ -9,9 +9,9 @@ select
     {{ dbt_utils.generate_surrogate_key(['p.payment_transaction_id']) }} as payment_fact_key,
     p.payment_transaction_id,
     p.claim_id,
-    dp.patient_key,
-    pr.provider_key,
-    ip.plan_key,
+    coalesce(dp.patient_key, dpu.patient_key) as patient_key,
+    coalesce(pr.provider_key, pru.provider_key) as provider_key,
+    coalesce(ip.plan_key, ipu.plan_key) as plan_key,
     to_number(to_char(p.payment_date, 'YYYYMMDD')) as payment_date_key,
     p.payer_type,
     p.transaction_type,
@@ -30,3 +30,10 @@ left join {{ ref('dim_insurance_plan') }} ip
    and ip.is_current = true
 
 -- Full-source MERGE: re-evaluate every source row and its dimension keys on each run.
+
+left join {{ ref('dim_patient') }} dpu
+    on dpu.patient_id = 'UNKNOWN'
+left join {{ ref('dim_provider') }} pru
+    on pru.provider_id = 'UNKNOWN'
+left join {{ ref('dim_insurance_plan') }} ipu
+    on ipu.plan_id = 'UNKNOWN'
