@@ -21,16 +21,13 @@ select
 from {{ ref('stg_claim_payments') }} p
 left join {{ ref('dim_patient') }} dp
     on p.patient_id = dp.patient_id
-   and p.payment_date >= to_date(dp.effective_from)
-   and p.payment_date < to_date(dp.effective_to)
+   and dp.is_current = true
 left join {{ ref('dim_provider') }} pr
     on p.provider_id = pr.provider_id
-   and p.payment_date >= to_date(pr.effective_from)
-   and p.payment_date < to_date(pr.effective_to)
+   and pr.is_current = true
 left join {{ ref('dim_insurance_plan') }} ip
     on p.plan_id = ip.plan_id
-   and p.payment_date >= to_date(ip.effective_from)
-   and p.payment_date < to_date(ip.effective_to)
+   and ip.is_current = true
 
 {% if is_incremental() %}
 where p.payment_date >= (
